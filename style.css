@@ -1,0 +1,63 @@
+body {
+    margin: 0;
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+header {
+    text-align: center;
+    padding: 20px;
+    background-color: #1e293b;
+}
+.arcade-class {
+	display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 20px;
+}
+.game-card {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 24px;
+}
+.scoreboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+ .source-controls {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 10px;
+     margin-bottom: 16px;
+ }
+ canvas {
+    background-color: #020617;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    display: block;
+ }
+ button {
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
+ }
+ button:hover {
+    background-color: #2563eb;
+ }
+button:active {
+    transform: scale(0.96);
+}
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
