@@ -96,6 +96,7 @@ function gameLoop() {
   player.y < coin.y + coin.size &&
   player.y + player.size > coin.y
 ) {
+    playCoinSound();
     score += 1;
     scoreText.textContent = "Score: " + score;
     if (score > highScore) {
@@ -113,6 +114,7 @@ if (
   player.y < enemy.y + enemy.size &&
   player.y + player.size > enemy.y
 ) {
+     playClickSound() 
     alert("Game Over! Final Score: " + score);    
     score = 0;
     scoreText.textContent ="Score: " + score;

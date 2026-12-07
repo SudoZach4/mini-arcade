@@ -13,6 +13,7 @@ const autoClicker = document.querySelector("#auto-click-btn")
 
 
 button.addEventListener("click", () => {
+  playClickSound()
   score += pointsPerClick;
   scoreText.textContent = "Score: " + score;
 });
