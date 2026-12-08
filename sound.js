@@ -36,7 +36,7 @@ function playCoinSound() {
     osc.start();
     osc.stop(audioCtx.currentTime + 0.18);
 }
-function playClickSound() {
+function playGameOverSound() {
     if (audioCtx.state == "suspended") {
         audioCtx.resume;
     }

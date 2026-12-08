@@ -1,4 +1,5 @@
 {
+const particles = []
 const canvas = document.querySelector("#game-canvas")
 const scoreText = document.querySelector("#coin-score")
 const highScoreText = document.querySelector("#high-score-text")
@@ -8,6 +9,7 @@ const player = { x: 50, y: 50, size: 30, speed: 3};
 const enemy = { x: 300, y: 150, size: 30, speedX: 3, speedY: 3 };
 const keys = {};
 const boostButton = document.querySelector("#speed-boost-btn");
+let shakeTime = 0;
 let highScore = Number(localStorage.getItem("coinHighScore") || 0)
 highScoreText.textContent = "High Score: " + highScore
 let score = 0
@@ -45,9 +47,27 @@ boostButton.addEventListener("click", () => {
     activateBoost();
 })
 
+function spawnParticles(x, y, color) {
+    for (let i = 0; i < 15; i++) { 
+        particles.push({
+            x:x,
+            y:y,
+            vx: (Math.random() - 0.5) * 8,
+            vy: (Math.random() - 0.5) * 8,
+            life: 30,
+            color:color,
+        })
+     }
+}
 
 function gameLoop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    if (shakeTime > 0) {
+        ctx.translate((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20);
+        shakeTime -= 1;
+    }
     ctx.fillStyle = "gold";
     ctx.fillRect(coin.x, coin.y, coin.size, coin.size);
     ctx.fillStyle = "blue";
@@ -104,6 +124,8 @@ function gameLoop() {
         highScoreText.textContent = "High Score: " + highScore;
         localStorage.setItem("coinHighScore", highScore)
     }
+    spawnParticles(coin.x, coin.y, "gold");
+
     coin.x = Math.floor(Math.random() * 450);
     coin.y = Math.floor(Math.random() * 350);
 
@@ -114,8 +136,10 @@ if (
   player.y < enemy.y + enemy.size &&
   player.y + player.size > enemy.y
 ) {
-     playClickSound() 
-    alert("Game Over! Final Score: " + score);    
+     playGameOverSound() 
+
+    spawnParticles(player.x, player.y, "red");
+    shakeTime = 25;
     score = 0;
     scoreText.textContent ="Score: " + score;
     for (let k in keys) keys[k] = false;
@@ -123,6 +147,16 @@ if (
     enemy.x = 300; enemy.y = 150;
 
 }
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.v += p.vy;
+        p.life -= 1;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 4, 4);
+        if (p.life <= 0) { particles.splice(i, 1); }
+    }
+    ctx.restore();
     requestAnimationFrame(gameLoop);
 
 }
