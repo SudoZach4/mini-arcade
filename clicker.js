@@ -1,56 +1,71 @@
 { let score = 0;
 let pointsPerClick = 1;
-let hasUpgrade = false;
-let hasAutoClicker = false;
-let timerId = null;
+let pointsPerSecond = 0;
+
+
+setInterval(() => { if (pointsPerSecond > 0) {
+  score += pointsPerSecond;
+  scoreText.textContent = "Score: " + score;
+}}, 1000);
+
 
 
 const scoreText = document.querySelector("#clicker-score");
 const button = document.querySelector("#click-btn");
-const upgradeButton = document.querySelector("#click-upgrade-btn");
 const resetButton = document.querySelector("#click-reset-btn");
-const autoClicker = document.querySelector("#auto-click-btn")
+const shopContainer = document.querySelector("#upgrade-shop");
 
+const upgrades = [
+  {name: "Double Tap", cost: 10, clickBonus: 2, autoBonus: 0, purchased: false},
+  {name: "Python Script", cost: 25, clickBonus: 0, autoBonus: 2, purchased: false},
+  {name: "Mechinacal Keyboard", cost: 75, clickBonus: 8, autoBonus: 0, purchased: false},
+  {name: "AWS Lambda Bot", cost: 150, clickBonus: 0, autoBonus: 10, purchased: false},
+  {name: "Overclocked CPU", cost: 350, clickBonus: 20, autoBonus: 15, purchased: false},
+  {name: "Quatum Mainframe", cost: 800, clickBonus: 50, autoBonus: 50, purchased: false}
+]
 
+function renderShop() { 
+  shopContainer.innerHTML = "";
+  upgrades.forEach(upgrade => {
+    const btn = document.createElement("button");
+    if (upgrade.purchased === true) {
+      btn.textContent = "Purchased!";
+    }
+    else {
+      btn.textContent = upgrade.name + " (Cost: " + upgrade.cost + ")"
+      
+    }
+    btn.disabled = upgrade.purchased;
+    btn.addEventListener("click", () => {if (score >= upgrade.cost && !upgrade.purchased) {
+      score -= upgrade.cost;
+      pointsPerClick += upgrade.clickBonus;
+      pointsPerSecond += upgrade.autoBonus;
+      upgrade.purchased = true;
+      playCoinSound()
+      scoreText.textContent = "Score: " + score;
+      renderShop()
+    } 
+  })
+  shopContainer.appendChild(btn);
+    });
+
+}
 button.addEventListener("click", () => {
   playClickSound()
   score += pointsPerClick;
   scoreText.textContent = "Score: " + score;
 });
 
-upgradeButton.addEventListener("click", () => {
-  if (score >= 10 && !hasUpgrade) {
-    score -= 10;                // Pay the 10-point cost
-    pointsPerClick = 5;         // Boost future clicks to +5
-    hasUpgrade = true;          // 3. Flip to true so it can never be bought again
-    
-    scoreText.textContent = "Score: " + score;
-    upgradeButton.textContent = "Purchased!";
-    upgradeButton.disabled = true; // Grays out the button in HTML
-  }
-});
-
 resetButton.addEventListener("click", () => {
     score = 0;
     pointsPerClick = 1;
-    upgradeButton.disabled = false;
-    upgradeButton.textContent = "Upgrade Click (Cost: 10 points)";
-    hasUpgrade = false;
-    hasAutoClicker = false;
-    clearInterval(timerId)
-    autoClicker.disabled = false;
-     scoreText.textContent = "Score: " + score;
+    pointsPerSecond = 0;
+    upgrades.forEach((upgrade) => { 
+      upgrade.purchased = false;
+     }) 
+    scoreText.textContent = "Score: " + score;
+    renderShop();
+    playClickSound();
 })
-
-autoClicker.addEventListener("click", () => {
-    if (score >= 25 && !hasAutoClicker) {
-        score -= 25;
-        hasAutoClicker = true;
-        scoreText.textContent = "Score: " + score;
-        autoClicker.disabled = true;
-        autoClicker.textContent = "Purchased!";
-
-        timerId = setInterval(() => {score += pointsPerClick; scoreText.textContent = "Score: " + score;}, 1000);
-    }
-})
+renderShop()
 }
