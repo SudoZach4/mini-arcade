@@ -138,7 +138,10 @@ function gameLoop() {
 ) {
     playCoinSound();
     score += 1;
-    if (score % 5 === 0) { enemies.push(new Enemy(canvas.width, canvas.height)); }
+    if (score % 5 === 0) { enemies.push(new Enemy(canvas.width, canvas.height));
+        score += 10;
+        scoreText.textContent = "Score: " + score;
+    }
     scoreText.textContent = "Score: " + score;
     if (score > highScore) {
         highScore = score;
