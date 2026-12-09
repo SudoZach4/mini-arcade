@@ -1,4 +1,36 @@
 {
+class Enemy {
+    constructor(canvasWidth, canvasHeight) {
+        this.size = 25;
+        this.x = Math.floor(Math.random() * (canvasWidth - this.size));
+        this.y = Math.floor(Math.random() * (canvasHeight - this.size));
+        if (this.x < 150 && this.y < 150 ) {
+            this.x +=  150;
+        }
+        this.speedX = (2 + Math.random() * 2) * (Math.random() < 0.5 ? -1 : 1);
+        this.speedY = (2 + Math.random() * 2) * (Math.random() < 0.5 ? -1 : 1);
+}
+    update(canvasWidth, canvasHeight) {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x <= 0 || this.x + this.size >= canvasWidth) {
+            this.speedX *= -1
+        }
+        if (this.y <= 0 || this.y + this.size >= canvasHeight){
+            this.speedY *= -1
+        }
+    }
+     draw(ctx) {
+        ctx.fillStyle = "red";
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+    }
+    hitsPlayer(player) {
+        return player.x < this.x + this.size &&
+        player.x + player.size > this.x &&
+        player.y < this.y + this.size &&
+         player.y + player.size > this.y
+    }
+}
 const particles = []
 const canvas = document.querySelector("#game-canvas")
 const scoreText = document.querySelector("#coin-score")
@@ -6,7 +38,7 @@ const highScoreText = document.querySelector("#high-score-text")
 const ctx = canvas.getContext("2d");
 const coin = { x: 200, y: 200, size: 20 };
 const player = { x: 50, y: 50, size: 30, speed: 3};
-const enemy = { x: 300, y: 150, size: 30, speedX: 3, speedY: 3 };
+let enemies = [new Enemy(canvas.width, canvas.height)];
 const keys = {};
 const boostButton = document.querySelector("#speed-boost-btn");
 let shakeTime = 0;
@@ -73,9 +105,6 @@ function gameLoop() {
     ctx.fillStyle = "blue";
     ctx.fillRect(player.x, player.y, player.size, player.size);
     ctx.fillStyle = "red";
-    ctx.fillRect(enemy.x, enemy.y, enemy.size, enemy.size);
-    enemy.x += enemy.speedX;
-    enemy.y += enemy.speedY;
 
     if (
         keys["ArrowRight"]
@@ -101,15 +130,6 @@ function gameLoop() {
     if (player.x + player.size > canvas.width) player.x = canvas.width - player.size;
     if (player.y < 0) player.y = 0;
     if (player.y + player.size > canvas.height) player.y = canvas.height - player.size;
-    if (enemy.x <= 0 || enemy.x + enemy.size >= canvas.width) {
-        enemy.speedX *= -1
-    }
-    if (enemy.y <= 0 || enemy.y + enemy.size >= canvas.height){
-        enemy.speedY *= -1
-    }
-
-
-
     if (
   player.x < coin.x + coin.size &&
   player.x + player.size > coin.x &&
@@ -118,6 +138,7 @@ function gameLoop() {
 ) {
     playCoinSound();
     score += 1;
+    if (score % 5 === 0) { enemies.push(new Enemy(canvas.width, canvas.height)); }
     scoreText.textContent = "Score: " + score;
     if (score > highScore) {
         highScore = score;
@@ -130,23 +151,20 @@ function gameLoop() {
     coin.y = Math.floor(Math.random() * 350);
 
 }
-if (
-  player.x < enemy.x + enemy.size &&
-  player.x + player.size > enemy.x &&
-  player.y < enemy.y + enemy.size &&
-  player.y + player.size > enemy.y
-) {
-     playGameOverSound() 
-
-    spawnParticles(player.x, player.y, "red");
-    shakeTime = 25;
-    score = 0;
-    scoreText.textContent ="Score: " + score;
-    for (let k in keys) keys[k] = false;
-    player.x = 50; player.y = 50;
-    enemy.x = 300; enemy.y = 150;
-
-}
+    enemies.forEach((enemy) => { 
+        enemy.update(canvas.width, canvas.height);
+        enemy.draw(ctx);
+        if (enemy.hitsPlayer(player)) {
+            playGameOverSound();
+            shakeTime = 25;
+            spawnParticles(player.x, player.y, "red" );
+            score = 0;
+            scoreText.textContent = "Score: " + score;
+            for (let k in keys) keys[k] = false;
+            player.x = 50; player.y = 50;
+            enemies = [new Enemy(canvas.width, canvas.height)];
+        }
+     })
     for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
