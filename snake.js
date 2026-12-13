@@ -14,22 +14,24 @@
 
 
     window.addEventListener("keydown", (event) => {
-        const key = event.key.toLowerCase();
-        if (key === "w" && dy !== gridSize) {
+        if (activeGame !== "snake-panel") return;
+        const key = event.key;
+        if (key === "ArrowUp" && dy !== gridSize) {
             dx = 0; dy = -gridSize;
         }
-         if (key === "s" && dy !== -gridSize) {
+         if (key === "ArrowDown" && dy !== -gridSize) {
             dx = 0; dy = gridSize;
         } 
-        if (key === "a" && dx !== gridSize) {
+        if (key === "ArrowLeft" && dx !== gridSize) {
             dx = -gridSize; dy = 0;        
         }
-         if (key === "d" && dx !== -gridSize) {
+         if (key === "ArrowRight" && dx !== -gridSize) {
             dx = gridSize; dy = 0;        
         }
 
     })
     setInterval(() => { 
+        if (activeGame !== "snake-panel") return;
         const head = { x: snake[0].x + dx, y: snake[0].y + dy };
         const hitWall = head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height;
         const hitSelf = snake.some((segment) => segment.x === head.x && segment.y === head.y);

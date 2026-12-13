@@ -50,6 +50,7 @@ let isBoostActive = false;
 
 
 window.addEventListener("keydown", (event) => {
+    if (activeGame !== "coin-panel") return;
     if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === " ") {
         event.preventDefault()
     }
@@ -93,8 +94,11 @@ function spawnParticles(x, y, color) {
 }
 
 function gameLoop() {
+    if (activeGame !== "coin-panel") {
+        requestAnimationFrame(gameLoop)
+         return;
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
     ctx.save();
     if (shakeTime > 0) {
         ctx.translate((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20);
@@ -171,7 +175,7 @@ function gameLoop() {
     for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
-        p.v += p.vy;
+        p.y += p.vy;
         p.life -= 1;
         ctx.fillStyle = p.color;
         ctx.fillRect(p.x, p.y, 4, 4);

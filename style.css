@@ -67,3 +67,11 @@ button:disabled {
     gap: 10px; 
     margin-top: 12px;
 }
+
+.hidden {
+    display: none !important;
+}
+
+.active-tab{
+    border: #10b981 2px solid;
+}

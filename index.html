@@ -9,9 +9,16 @@
 <body>
     <header>
         <h1>Zach's Arcade 😜</h1>
+        <nav>
+            <button class="tab-btn" data-target="clicker-panel">Clicker</button>
+            <button class="tab-btn" data-target="coin-panel">Coin Dodge</button>
+            <button class="tab-btn" data-target="snake-panel">Snake</button>
+            <button class="tab-btn" data-target="trivia-panel">Trivia</button>
+
+        </nav>
     </header>
     <main class="arcade-class">
-        <section class="game-card">
+        <section class="game-card active" id="clicker-panel">
             <h1 id="clicker-score">Score: 0</h1>
             <div class="source-controls">
                 <button id="click-btn">Earn Points</button>
@@ -19,7 +26,7 @@
                 <button id="click-reset-btn">Reset Score</button>
             </div>
         </section>
-        <section class="game-card">
+        <section class="game-card hidden" id="coin-panel">
             <div class="scoreboard">
                 <h2 id="coin-score">Score: 0</h2>
                 <h2 id="high-score-text">High Score: 0</h2>
@@ -30,19 +37,27 @@
              <canvas id="game-canvas" width="500" height="400"></canvas>
 
         </section>
-        <section class="game-card">
+        <section class="game-card  hidden" id="snake-panel">
             <div class="scoreboard">
                 <h2 id="snake-score">Score: 0</h2>
                 <h2 id="snake-high-score">High Score: 0</h2>
             </div>
             <canvas id="snake-canvas" width="400" height="400"></canvas>
         </section>
-
+        <section class="game-card hidden" id="trivia-panel">
+            <h2 id="trivia-question"></h2>
+            <div id="trivia-options"></div>
+            <h2 id="trivia-score">Score: 0</h2>
+            <button id="next-trivia-btn">Next Question</button>
+        </section>
     </main>
+    <script src="sound.js"></script>
+    <script src="controller.js"></script>
      <script src="clicker.js"></script>
      <script src="coin-game.js"></script>
-     <script src="sound.js"></script>
     <script src="snake.js"></script>
+    <script src="trivia.js"></script>
+
     
 </body>
 </html>
